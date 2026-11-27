@@ -1,0 +1,8 @@
+This file marks the repository as the PUBLIC SHOWCASE of the engram-wiki pattern.
+
+While it exists, hooks/policy/wiki-invariants.sh refuses real content: dated captures in inbox.md,
+and any note in daily/, people/, meetings/, projects/ or decisions/. That stops an AI assistant
+following the "capture as you go" instruction from writing personal facts into a public repo.
+
+Made your own wiki from the template? Delete this file in your first commit. The rest of the
+rules keep working; only the showcase guard switches off.

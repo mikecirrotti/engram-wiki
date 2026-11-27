@@ -39,6 +39,12 @@ Only the rules with no judgment in them **block**:
   folders hold the same slug. A bare link to a root-level file (`[[inbox]]`) passes, since there the
   slug is already the full path.
 
+- In the public showcase only (a `.showcase` file at the repo root), real content is refused:
+  any filled bullet in `inbox.md`, and any note in `daily/`, `people/`, `meetings/`, `projects/`
+  or `decisions/`. `AGENTS.md` tells every assistant to capture as it goes, and an assistant that
+  does not know it is in the public repo will do exactly that. A wiki made from the template
+  deletes `.showcase`, and the guard switches off.
+
 Everything else **warns**: a path-style link that does not resolve yet (a forward reference to an
 unwritten note is a legitimate wiki pattern), and a living document edited without bumping
 `updated:`. A hook that blocks on judgment just teaches you `--no-verify`.

@@ -30,6 +30,7 @@
 #   BLOCK  wikilink not path-style            [[slug]] instead of [[folder/slug]]; no legitimate case
 #   WARN   wikilink unresolvable              a forward reference to an unwritten note is legitimate
 #   WARN   living document changed, updated: not bumped
+#   BLOCK  real content in the showcase      only while a .showcase file sits at the repo root
 
 set -uo pipefail
 
@@ -167,6 +168,30 @@ if [ "$MODE" != "--all" ]; then
         # A scaffold ships with the literal placeholder; a filled wiki never carries it.
         [ "$u" = "YYYY-MM-DD" ] && continue
         [ "$u" = "$today" ] || warn "$path: updated: is '${u:-missing}', not today ($today)"
+        ;;
+    esac
+  done <<< "$changes"
+fi
+
+# --- rule 6: the public showcase holds no real content --------------------------------------
+# The showcase repo is public, and AGENTS.md tells every assistant to capture facts into inbox.md
+# as they surface. An assistant that does not know which repo it is in will do exactly that. A
+# .showcase file at the root switches this guard on; a wiki made from the template deletes it.
+# Binary on purpose: the scaffold ships empty folders and an inbox with one blank bullet, so any
+# filled bullet or any note in a personal folder is real content, never a false positive.
+if [ -f .showcase ]; then
+  while IFS=$'\t' read -r st path rest; do
+    [ -z "${st:-}" ] && continue
+    case "$st" in D*) continue ;; esac
+    p=${rest:-$path}                      # a rename reports old<TAB>new; check the new path
+    case "$p" in
+      */.gitkeep|*/README.md) ;;
+      daily/*|people/*|meetings/*|projects/*|decisions/*)
+        block "showcase: '$p' is personal content. This repo is public -- write it in your own wiki."
+        ;;
+      inbox.md)
+        [ -f inbox.md ] && grep -qE '^- +[^[:space:]]' inbox.md \
+          && block "showcase: inbox.md has a filled capture line. This repo is public -- capture in your own wiki."
         ;;
     esac
   done <<< "$changes"

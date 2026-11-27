@@ -5,6 +5,14 @@ natively; ChatGPT Work reads it through the GitHub connector; VS Code with Copil
 `.github/copilot-instructions.md`. Anything that applies regardless of which assistant is running
 belongs here, and nowhere else.
 
+> **If a `.showcase` file sits at the repo root, this is the public showcase, not anyone's wiki.**
+> Write nothing about the user here: no inbox captures, daily entries, people, meetings, projects
+> or decisions, even though the behaviors below say to. Skip "capture as you go" entirely. If the
+> user is talking about their own work, their real wiki is a separate private repo; say so in one
+> line and write there, or not at all. `hooks/policy/wiki-invariants.sh` enforces this, so a
+> blocked commit means the guard worked. A wiki made from this template deletes `.showcase`
+> and these rules apply normally.
+
 This is a personal productivity assistant providing durable, persistent memory to an LLM via
 markdown files in a git repo. The repo is the memory layer. It works with any AI client that can
 read files: Claude Code, Codex, ChatGPT Work, VS Code with GitHub Copilot, Cursor, or anything

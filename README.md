@@ -2,8 +2,8 @@
 
 > **This is an empty showcase repo.** It contains only the structure, templates, and AI
 > instructions for the engram-wiki pattern -- no real content, by design. **Do not add your
-> actual notes here.** To run your own engram wiki, fork or clone this into a **Private** repo
-> first, then fill it with your work. Real people, projects, meetings, and decisions never
+> actual notes here.** To run your own engram wiki, click **Use this template** and make the new
+> repo **Private**, then fill it with your work. Real people, projects, meetings, and decisions never
 > belong in a public repository. Licensed MIT -- take the idea and make it yours.
 
 A personal knowledge wiki that gives any AI assistant durable, persistent memory about your
@@ -143,8 +143,10 @@ Claude Code does this for you at session start.
 
 ## Getting started
 
-1. **Fork or clone** this repo into a private repository. Never put real content in the public
-   showcase.
+1. Click **Use this template** and create a **Private** repository from it. Don't fork: GitHub
+   won't make a fork of a public repo private, and a fork carries this repo's history. Then
+   delete the `.showcase` file in your new repo. It marks this public showcase and makes the
+   content checks refuse real notes, which is what you want here and not in your wiki.
 2. Edit [`preferences/communication.md`](preferences/communication.md) so the assistant learns
    your defaults.
 3. Say **"good morning"** to run the morning ritual -- it creates today's daily entry, triages

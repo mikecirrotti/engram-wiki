@@ -227,6 +227,62 @@ check BLOCK "$(verdict "$(run --range "$BASE..HEAD")")" "decisions/ edit caught 
 git revert --no-edit HEAD >/dev/null 2>&1
 check PASS "$(verdict "$(run --range "HEAD..HEAD")")" "empty range is clean"
 
+section "F. Showcase guard (only with a .showcase marker)"
+
+cat > inbox.md <<'EOF'
+---
+type: inbox
+updated: YYYY-MM-DD
+---
+# Inbox
+
+- 
+EOF
+git add -A && git commit -qm "scaffold inbox"
+
+printf -- '- 2026-01-01 -- a real fact about my job\n' >> inbox.md && git add -A
+check PASS "$(verdict "$(run --staged)")" "inbox capture is fine in a real wiki (no marker)"
+git reset -q --hard
+
+touch .showcase && git add -A && git commit -qm "mark showcase"
+
+printf -- '- 2026-01-01 -- a real fact about my job\n' >> inbox.md && git add -A
+check BLOCK "$(verdict "$(run --staged)")" "inbox capture blocked in the showcase"
+out=$("$SCRIPT" --staged 2>&1)
+check "yes" "$(grep -q 'showcase' <<<"$out" && echo yes || echo no)" "  ...and the reason names the showcase"
+git reset -q --hard
+
+sed -i 's/^# Inbox/# Inbox (reworded)/' inbox.md && git add -A
+check PASS "$(verdict "$(run --staged)")" "editing the inbox scaffold itself is fine"
+git reset -q --hard
+
+for f in daily/2026-01-01.md people/someone.md meetings/2026-01-01-sync.md projects/thing.md decisions/2026-02-01-new.md; do
+  mkdir -p "$(dirname "$f")"
+  printf -- '---\ntype: topic\n---\n# x\n' > "$f"; git add -A
+  check BLOCK "$(verdict "$(run --staged)")" "showcase blocks a note at $f"
+  git reset -q --hard; rm -f "$f"
+done
+
+mkdir -p people && touch people/.gitkeep && git add -A
+check PASS "$(verdict "$(run --staged)")" "a .gitkeep in a personal folder is scaffold"
+git reset -q --hard
+
+cat > topics/how-it-works.md <<'EOF'
+---
+type: topic
+updated: 2026-01-01
+---
+# How it works
+Explaining the pattern is what the showcase is for.
+EOF
+git add -A
+check PASS "$(verdict "$(run --staged)")" "topics/ explainers are allowed in the showcase"
+git reset -q --hard && rm -f topics/how-it-works.md
+
+printf -- '- 2026-01-01 -- a fact\n' >> inbox.md && git add -A && git commit -qm "slipped through"
+check BLOCK "$(verdict "$(run --range "HEAD~1..HEAD")")" "showcase capture caught across a range"
+git reset -q --hard HEAD~1
+
 printf '\n\033[1mResult:\033[0m %d passed, %d failed\n' "$pass" "$fail"
 if [ "$fail" -gt 0 ]; then
   printf 'Failed:\n'; printf '  - %s\n' "${failed_names[@]}"
